@@ -1,0 +1,24 @@
+{
+  "name": "@escalona/web",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "bun run vite.config.ts",
+    "build": "bun run vite.config.ts build",
+    "preview": "bun run vite.config.ts preview"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@escalona/rules-engine": "workspace:*",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "typescript": "^5.4.0",
+    "@types/react": "^18.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "@types/node": "20.10.0"
+  }
+}

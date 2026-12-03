@@ -1,0 +1,37 @@
+# Dependências
+node_modules/
+bun.lockb
+
+# Build
+dist/
+build/
+
+# Dados locais
+dados/
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Bun
+.bun/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+*.lcov
+
+node_modules/
+dados/
+*.db
+dist/
+.env

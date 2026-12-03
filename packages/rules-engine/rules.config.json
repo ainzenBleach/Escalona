@@ -1,0 +1,145 @@
+{
+  "$schema": "https://escalona.com/schemas/rules.config.v1.json",
+  "version": "1.0.2",
+  "lastUpdated": "2026-12-02",
+
+  "limits": {
+    "dailyHours": {
+      "warning": 8,
+      "error": 10,
+      "unit": "hours"
+    },
+    "breakDuration": {
+      "threshold": {
+        "max4to6": 4,
+        "max6plus": 6
+      },
+      "minimum": {
+        "short": 15,
+        "long": 60,
+        "unit": "minutes"
+      }
+    },
+    "interShiftBreak": {
+      "minimum": 11,
+      "unit": "hours"
+    },
+    "consecutiveWorkDays": {
+      "maximum": 6,
+      "unit": "days"
+    }
+  },
+
+  "weeklyHoursLimit": {
+    "vigencies": [
+      {
+        "from": "1900-01-01",
+        "to": "2026-12-15",
+        "limit": 44,
+        "legalBasis": "CF art. 7º, XIII"
+      },
+      {
+        "from": "2026-12-16",
+        "to": "2027-12-15",
+        "limit": 42,
+        "legalBasis": "Emenda Constitucional nº 141/2026"
+      },
+      {
+        "from": "2027-12-16",
+        "to": "9999-12-31",
+        "limit": 40,
+        "legalBasis": "Emenda Constitucional nº 141/2026"
+      }
+    ],
+    "defaultLimit": 44
+  },
+
+  "weeklyRest": {
+    "vigencies": [
+      {
+        "from": "1900-01-01",
+        "to": "2026-12-15",
+        "minimumDays": 1,
+        "legalBasis": "CLT art. 67 e CF art. 7º, XV"
+      },
+      {
+        "from": "2026-12-16",
+        "to": "9999-12-31",
+        "minimumDays": 2,
+        "legalBasis": "Emenda Constitucional nº 141/2026"
+      }
+    ],
+    "defaultMinimum": 1
+  },
+
+  "contractModels": {
+    "5x2": {
+      "workDays": 5,
+      "restDays": 2,
+      "dailyHours": 8,
+      "description": "Jornada 5 dias trabalho, 2 folgas"
+    },
+    "6x1": {
+      "workDays": 6,
+      "restDays": 1,
+      "dailyHours": 8,
+      "description": "Jornada 6 dias trabalho, 1 folga - VÁLIDO ATÉ 15/12/2026",
+      "validUntil": "2026-12-15"
+    },
+    "12x36": {
+      "workDays": 6,
+      "restHours": 36,
+      "dailyHours": 12,
+      "description": "Jornada 12h com descanso de 36h",
+      "pendingRegulation": true,
+      "warningText": "Regra pendente de regulamentação oficial. Verificar no Banco de Dados da Previdência e Ministério do Trabalho."
+    },
+    "custom": {
+      "workDays": "variable",
+      "restDays": "variable",
+      "dailyHours": "variable",
+      "description": "Horário personalizado"
+    }
+  },
+
+  "severities": {
+    "dailyHours": {
+      "warning": "aviso",
+      "error": "erro"
+    },
+    "breakDuration": {
+      "error": "erro"
+    },
+    "interShiftBreak": {
+      "error": "erro"
+    },
+    "weeklyHoursLimit": {
+      "error": "erro"
+    },
+    "weeklyRest": {
+      "error": "erro"
+    },
+    "consecutiveWorkDays": {
+      "error": "erro"
+    },
+    "contractMismatch": {
+      "error": "erro"
+    },
+    "customModelMismatch": {
+      "error": "erro"
+    },
+    "contract6x1Expired": {
+      "error": "erro"
+    }
+  },
+
+  "constants": {
+    "MAX_EMPLOYEES": 5
+  },
+
+  "metadata": {
+    "legalDisclaimer": "O Escalona não substitui orientação de contador, advogado trabalhista ou convenção coletiva.",
+    "lastReviewDate": "2026-12-02",
+    "nextReviewDate": "2026-12-16"
+  }
+}

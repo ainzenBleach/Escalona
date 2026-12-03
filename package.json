@@ -1,0 +1,18 @@
+{
+  "name": "escalona",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run packages/server/src/index.ts",
+    "build": "bun run packages/server/src/index.ts & bun run packages/web/vite.config.ts",
+    "test": "bun test",
+    "test:watch": "bun test --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.4.0"
+  }
+}
