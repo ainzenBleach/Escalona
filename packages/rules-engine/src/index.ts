@@ -58,6 +58,7 @@ export {
   validateDailyHours,
   validateBreakDuration,
   validateInterShiftBreak,
+  validateInterShiftBreak12x36,
   validateWeeklyHoursLimit,
   validateWeeklyRest,
   validateConsecutiveWorkDays,
@@ -78,6 +79,7 @@ import {
   validateDailyHours,
   validateBreakDuration,
   validateInterShiftBreak,
+  validateInterShiftBreak12x36,
   validateWeeklyHoursLimit,
   validateWeeklyRest,
   validateConsecutiveWorkDays,
@@ -241,15 +243,28 @@ export function validateWeek(input: WeekInput): ValidationResult {
 
       if (currentDay.isWorkDay && nextDay.isWorkDay &&
           currentDay.endTime && nextDay.startTime) {
-        validateInterShiftBreak(
-          employee,
-          currentDay.date,
-          currentDay.endTime,
-          currentDay.breakMinutes,
-          nextDay.date,
-          nextDay.startTime,
-          errors
-        );
+        // 12x36 tem regra de interjornada diferente (36h)
+        if (employee.contractType === '12x36') {
+          validateInterShiftBreak12x36(
+            employee,
+            currentDay.date,
+            currentDay.endTime,
+            currentDay.breakMinutes,
+            nextDay.date,
+            nextDay.startTime,
+            errors
+          );
+        } else {
+          validateInterShiftBreak(
+            employee,
+            currentDay.date,
+            currentDay.endTime,
+            currentDay.breakMinutes,
+            nextDay.date,
+            nextDay.startTime,
+            errors
+          );
+        }
       }
     }
   }

@@ -83,8 +83,8 @@ export interface RuleConfig {
     };
     breakDuration: {
       threshold: {
-        max4to6: number;
-        max6plus: number;
+        above4h: number;
+        above6h: number;
       };
       minimum: {
         short: number;
@@ -108,7 +108,6 @@ export interface RuleConfig {
       limit: number;
       legalBasis: string;
     }>;
-    defaultLimit: number;
   };
   weeklyRest: {
     vigencias: Array<{
@@ -117,7 +116,6 @@ export interface RuleConfig {
       minimumDays: number;
       legalBasis: string;
     }>;
-    defaultMinimum: number;
   };
   contractModels: {
     [key: string]: {

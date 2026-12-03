@@ -6,7 +6,6 @@
 import { describe, it, expect } from 'bun:test';
 import { validateWeek, countWorkDays, validateCustomContractConfig } from '../src/index';
 import type { WeekInput, ScheduleEntry, Employee } from '../src/types';
-import { formatDate } from '../src/index';
 import { buildWeek6x1, buildWeek5x2, buildWeek12x36, buildWeek43h } from './helpers';
 
 // ==================== HELPERS ====================
@@ -66,11 +65,12 @@ describe('Regra 5x2', () => {
     const entries: ScheduleEntry[] = [];
 
     // 6 dias de trabalho (fora do padrão 5x2)
-    for (let i = 0; i < 6; i++) {
+    const dates6d = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+    for (const date of dates6d) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-0${7 + i}`,
+        date,
         kind: 'trabalho',
         start: '08:00',
         end: '17:00',
@@ -114,12 +114,13 @@ describe('Regra 6x1', () => {
     const emp = createEmployee({ contractType: '6x1', name: 'Ana' });
     const entries: ScheduleEntry[] = [];
 
-    // Semana de 14 a 20 de dezembro de 2026
-    for (let i = 0; i < 6; i++) {
+    // Semana de 14 a 20 de dezembro de 2026 (6 dias de trabalho)
+    const weekDates = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'];
+    for (const date of weekDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: "2026-12-1" + (4 + i),
+        date,
         kind: 'trabalho'
       }));
     }
@@ -231,11 +232,12 @@ describe('Regra 12x36', () => {
     const entries: ScheduleEntry[] = [];
 
     // 6 dias de 12h = 72h semanais
-    for (let i = 0; i < 6; i++) {
+    const dates6d = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+    for (const date of dates6d) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: "2026-12-0" + (7 + i),
+        date,
         kind: 'trabalho',
         start: '06:00',
         end: '18:00',

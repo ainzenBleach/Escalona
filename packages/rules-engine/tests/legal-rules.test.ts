@@ -5,7 +5,6 @@
 import { describe, it, expect } from 'bun:test';
 import { validateWeek, validateEntryTimes } from '../src/index';
 import type { WeekInput, ScheduleEntry, Employee } from '../src/types';
-import { formatDate } from '../src/index';
 
 // ==================== HELPERS ====================
 
@@ -279,11 +278,13 @@ describe('Dias consecutivos', () => {
     const entries: ScheduleEntry[] = [];
 
     // Trabalhar 7 dias seguidos (mais de 6 é erro)
-    for (let i = 0; i < 7; i++) {
+    // Usar datas literais - 2026-12-07 é segunda-feira
+    const dates7days = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
+    for (const date of dates7days) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 11, 7 + i)), // 2026-12-07 a 2026-12-13
+        date,
         kind: 'trabalho'
       }));
     }
@@ -302,11 +303,13 @@ describe('Dias consecutivos', () => {
     const emp = createEmployee({ contractType: 'custom', dailyHours: 8, daysOffPerWeek: 1 });
     const entries: ScheduleEntry[] = [];
 
-    for (let i = 0; i < 6; i++) {
+    // 6 dias de trabalho: 2026-12-07 a 2026-12-12 (segunda a sexta)
+    const dates6days = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+    for (const date of dates6days) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 11, 7 + i)), // 2026-12-07 a 2026-12-12
+        date,
         kind: 'trabalho'
       }));
     }
@@ -371,8 +374,11 @@ describe('Interjornada cruzando virada de semana', () => {
 
 describe('Funções auxiliares de tempo', () => {
   it('converte hora para minutos corretamente', () => {
-    const result = new Date('2026-12-07T08:00:00');
-    const d = result.getFullYear();
-    expect(d).toBe(2026);
+    // Testar que a data de referência é segunda-feira (2026-12-07)
+    const dateStr = '2026-12-07';
+    const parts = dateStr.split('-').map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    expect(d.getFullYear()).toBe(2026);
+    expect(d.getDay()).toBe(1); // segunda-feira
   });
 });

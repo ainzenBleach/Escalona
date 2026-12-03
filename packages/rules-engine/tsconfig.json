@@ -3,7 +3,11 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "composite": true
+    "composite": true,
+    "baseUrl": ".",
+    "paths": {
+      "@escalona/rules-engine": ["src"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["tests", "dist"]

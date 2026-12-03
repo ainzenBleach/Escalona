@@ -8,8 +8,8 @@ import { CONFIG, DAILY_HOURS_LIMIT_WARNING, DAILY_HOURS_LIMIT_ERROR } from './co
 import { timeToMinutes, addDays, isDateOnOrAfter, isDateBefore, parseDate } from './time';
 
 // Cores de vigência para limites semanais (do config)
-const WEEKLY_HOURS_VIGENCIES = CONFIG.weeklyHoursLimit.vigencies || [];
-const WEEKLY_REST_VIGENCIES = CONFIG.weeklyRest.vigencies || [];
+const WEEKLY_HOURS_VIGENCIES = CONFIG.weeklyHoursLimit.vigencias || [];
+const WEEKLY_REST_VIGENCIES = CONFIG.weeklyRest.vigencias || [];
 
 /**
  * Formata data como dd/mm/aaaa
@@ -30,20 +30,18 @@ export function isMonday(dateStr: string): boolean {
 /**
  * Get weekly hours limit based on week end date (last day of the week)
  * A vigência é escolhida se from <= weekEnd <= to
+ * Lança erro se nenhuma vigência cobrir a data
  */
 export function getWeeklyHoursLimit(weekStart: string): number {
   const weekEnd = addDays(weekStart, 6);
 
-  // Verificar as vigências usando o último dia da semana
   for (const vigencia of WEEKLY_HOURS_VIGENCIES) {
     if (!isDateBefore(weekEnd, vigencia.from) && !isDateOnOrAfter(weekEnd, vigencia.to)) {
       return typeof vigencia.limit === 'number' ? vigencia.limit : 44;
     }
   }
 
-  // Fallback para o default
-  const defaultLimit = CONFIG.weeklyHoursLimit.defaultLimit || 44;
-  return defaultLimit;
+  throw new Error(`Nenhuma vigência de carga semanal cobre a data ${weekStart}. Verifique o arquivo rules.config.json`);
 }
 
 /**
@@ -51,7 +49,7 @@ export function getWeeklyHoursLimit(weekStart: string): number {
  */
 export function getWeeklyHoursLegalBasis(limit: number): string {
   for (const vigencia of WEEKLY_HOURS_VIGENCIES) {
-    if ((typeof vigencia.limit === 'number' ? vigencia.limit : 44) === limit) {
+    if (typeof vigencia.limit === 'number' && vigencia.limit === limit) {
       return vigencia.legalBasis;
     }
   }
@@ -112,9 +110,9 @@ export function validateBreakDuration(
 ): void {
   let requiredBreak = 0;
 
-  if (workHours > 0 && workHours <= CONFIG.limits.breakDuration.threshold.max4to6) {
+  if (workHours > 0 && workHours <= CONFIG.limits.breakDuration.threshold.above4h) {
     requiredBreak = CONFIG.limits.breakDuration.minimum.short;
-  } else if (workHours > CONFIG.limits.breakDuration.threshold.max6plus) {
+  } else if (workHours > CONFIG.limits.breakDuration.threshold.above6h) {
     requiredBreak = CONFIG.limits.breakDuration.minimum.long;
   }
 
@@ -148,9 +146,8 @@ export function validateInterShiftBreak(
 ): void {
   if (!currentEndTime || !nextStartTime) return;
 
-  // Calcular minutos totais
   const currentEndMins = timeToMinutes(currentEndTime) + currentBreak;
-  const nextStartMins = timeToMinutes(nextStartTime) + 24 * 60; // próximo dia
+  const nextStartMins = timeToMinutes(nextStartTime) + 24 * 60;
 
   const hoursBetween = (nextStartMins - currentEndMins) / 60;
 
@@ -169,26 +166,52 @@ export function validateInterShiftBreak(
 }
 
 /**
- * Valida carga semanal máxima
+ * Valida interjornada para contrato 12x36
+ * Mínimo de 36h entre fim de um turno e início do próximo
+ * Descanso = (24h - fim_do_turno) + início_do_próximo + (dias-1)×24h
+ * Base Legal: CLT art. 59-A
  */
-export function validateWeeklyHoursLimit(
+export function validateInterShiftBreak12x36(
   employee: Employee,
-  weekStart: string,
-  totalHours: number,
+  currentDate: string,
+  currentEndTime: string | undefined,
+  _currentBreak: number,
+  nextDate: string,
+  nextStartTime: string | undefined,
   errors: Violation[]
 ): void {
-  const limit = getWeeklyHoursLimit(weekStart);
-  const legalBasis = getWeeklyHoursLegalBasis(limit);
+  if (!currentEndTime || !nextStartTime) return;
 
-  if (totalHours > limit) {
+  const MIN_12X36_MINUTES = 36 * 60; // 2160 minutos
+
+  const currentDateObj = parseDate(currentDate);
+  const nextDateObj = parseDate(nextDate);
+  const daysDiff = Math.floor((nextDateObj.getTime() - currentDateObj.getTime()) / 86400000);
+
+  const currentEndMins = timeToMinutes(currentEndTime); // minutos no dia
+  const nextStartMins = timeToMinutes(nextStartTime); // minutos no dia
+
+  // Cálculo correto da interjornada:
+  // Se fim é às 19:00 e início é às 06:00, e há 2 dias entre eles:
+  // - Meias-noites entre os dias: (dias - 1) × 24h = 1 × 1440 = 1440 min
+  // - Da saída do turno até meia-noite do primeiro dia: 24h - 19h = 5h = 300 min
+  // - Da meia-noite do último dia até a entrada: 6h = 360 min
+  // Total: 1440 + 300 + 360 = 2100 min = 35h
+
+  const minutesUntilMidnight = 1440 - currentEndMins;
+  const minutesFromMidnight = nextStartMins;
+  const restMinutes = (daysDiff - 1) * 1440 + minutesUntilMidnight + minutesFromMidnight;
+
+  if (restMinutes < MIN_12X36_MINUTES) {
+    const hoursBetween = restMinutes / 60;
     errors.push({
       severity: 'erro',
-      code: 'weekly_hours_limit',
+      code: 'inter_shift_break_12x36',
       employeeId: employee.id,
       employeeName: employee.name,
-      date: weekStart,
-      message: `Carga semanal de ${totalHours}h excede o limite de ${limit}h (vigente em ${formatDateBR(weekStart)}).`,
-      legalBasis,
+      date: currentDate,
+      message: `Jornada 12x36 exige mínimo de 36h de descanso entre turnos. Atual: ${hoursBetween.toFixed(1)}h.`,
+      legalBasis: 'CLT art. 59-A',
       validFrom: '1900-01-01'
     });
   }
@@ -197,6 +220,7 @@ export function validateWeeklyHoursLimit(
 /**
  * Get weekly rest minimum based on week end date (last day of the week)
  * A vigência é escolhida se from <= weekEnd <= to
+ * Lança erro se nenhuma vigência cobrir a data
  */
 export function getWeeklyRestMin(weekStart: string): number {
   const weekEnd = addDays(weekStart, 6);
@@ -207,7 +231,7 @@ export function getWeeklyRestMin(weekStart: string): number {
     }
   }
 
-  return 1;
+  throw new Error(`Nenhuma vigência de descanso semanal cobre a data ${weekStart}. Verifique o arquivo rules.config.json`);
 }
 
 /**
@@ -290,4 +314,30 @@ export function validateEntryTimes(
   }
 
   return true;
+}
+
+/**
+ * Valida carga semanal máxima
+ */
+export function validateWeeklyHoursLimit(
+  employee: Employee,
+  weekStart: string,
+  totalHours: number,
+  errors: Violation[]
+): void {
+  const limit = getWeeklyHoursLimit(weekStart);
+  const legalBasis = getWeeklyHoursLegalBasis(limit);
+
+  if (totalHours > limit) {
+    errors.push({
+      severity: 'erro',
+      code: 'weekly_hours_limit',
+      employeeId: employee.id,
+      employeeName: employee.name,
+      date: weekStart,
+      message: `Carga semanal de ${totalHours}h excede o limite de ${limit}h (vigente em ${formatDateBR(weekStart)}).`,
+      legalBasis,
+      validFrom: '1900-01-01'
+    });
+  }
 }

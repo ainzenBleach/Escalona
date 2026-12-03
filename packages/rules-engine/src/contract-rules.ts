@@ -193,7 +193,7 @@ export function validateContractModel(
  * Configuração padrão para folgas mínimas por contrato personalizado
  * Lê as vigências de carga semanal do config para determinar a folga mínima
  */
-const WEEKLY_REST_VIGENCIES = CONFIG.weeklyRest.vigencies || [];
+const WEEKLY_REST_VIGENCIES = CONFIG.weeklyRest.vigencias || [];
 
 /**
  * Valida a configuração de folgas mínimas para contrato personalizado

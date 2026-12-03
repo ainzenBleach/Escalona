@@ -48,12 +48,13 @@ describe('Transição de vigências de limites', () => {
     const emp = createEmployee({ contractType: '5x2' });
     const entries: ScheduleEntry[] = [];
 
-    // 5 dias de trabalho + 2 de folga
-    for (let i = 0; i < 5; i++) {
+    // 5 dias de trabalho (7 a 11 de dezembro) + 2 de folga
+    const workDates = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'];
+    for (const date of workDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-0${7 + i}`, // 7 a 11 de dezembro
+        date,
         kind: 'trabalho',
         start: '08:00',
         end: '12:00', // 5h x 5 = 25h na semana
@@ -81,11 +82,13 @@ describe('Transição de vigências de limites', () => {
     const emp = createEmployee({ contractType: '5x2' });
     const entries: ScheduleEntry[] = [];
 
-    for (let i = 0; i < 5; i++) {
+    // 14 a 18 de dezembro de 2026 (5 dias de trabalho)
+    const weekDates = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'];
+    for (const date of weekDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-1${4 + i}`, // 14 a 18 de dezembro
+        date,
         kind: 'trabalho'
       }));
     }
@@ -107,11 +110,13 @@ describe('Transição de vigências de limites', () => {
     const emp = createEmployee({ contractType: '5x2' });
     const entries: ScheduleEntry[] = [];
 
-    for (let i = 0; i < 5; i++) {
+    // 13 a 17 de dezembro de 2027 (5 dias de trabalho)
+    const weekDates = ['2027-12-13', '2027-12-14', '2027-12-15', '2027-12-16', '2027-12-17'];
+    for (const date of weekDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2027-12-1${3 + i}`, // 13 a 17 de dezembro
+        date,
         kind: 'trabalho'
       }));
     }
@@ -206,12 +211,13 @@ describe('Testes de descanso semanal isolados', () => {
     const emp = createEmployee({ contractType: '5x2' });
     const entries: ScheduleEntry[] = [];
 
-    // 5 dias de trabalho + 2 de folga
-    for (let i = 0; i < 5; i++) {
+    // 5 dias de trabalho (7 a 11 de dezembro) + 2 de folga
+    const workDates = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'];
+    for (const date of workDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-0${7 + i}`, // 7 a 11 de dezembro
+        date,
         kind: 'trabalho',
         start: '08:00',
         end: '17:00',
@@ -240,12 +246,13 @@ describe('6x1 antes e depois de 16/12', () => {
     const emp = createEmployee({ contractType: '6x1' });
     const entries: ScheduleEntry[] = [];
 
-    // 6 dias de trabalho
-    for (let i = 0; i < 6; i++) {
+    // 6 dias de trabalho: 7 a 12 de dezembro
+    const weekDates = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+    for (const date of weekDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-0${7 + i}`, // 7 a 12 de dezembro
+        date,
         kind: 'trabalho'
       }));
     }
@@ -265,12 +272,13 @@ describe('6x1 antes e depois de 16/12', () => {
     const emp = createEmployee({ contractType: '6x1' });
     const entries: ScheduleEntry[] = [];
 
-    // Semana que cruza 16/12
-    for (let i = 0; i < 6; i++) {
+    // Semana que cruza 16/12: 14 a 19 de dezembro
+    const weekDates = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'];
+    for (const date of weekDates) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: `2026-12-1${4 + i}`, // 14 a 19 de dezembro
+        date,
         kind: 'trabalho'
       }));
     }

@@ -19,8 +19,8 @@ export const DAILY_HOURS_LIMIT_ERROR = CONFIG.limits.dailyHours.error;
 // Limites de intervalo
 export const BREAK_MIN_SHORT = CONFIG.limits.breakDuration.minimum.short;
 export const BREAK_MIN_LONG = CONFIG.limits.breakDuration.minimum.long;
-export const THRESHOLD_SHORT_BREAK = CONFIG.limits.breakDuration.threshold.max4to6;
-export const THRESHOLD_LONG_BREAK = CONFIG.limits.breakDuration.threshold.max6plus;
+export const THRESHOLD_SHORT_BREAK = CONFIG.limits.breakDuration.threshold.above4h;
+export const THRESHOLD_LONG_BREAK = CONFIG.limits.breakDuration.threshold.above6h;
 
 // Interjornada
 export const INTER_SHIFT_BREAK_MIN = CONFIG.limits.interShiftBreak.minimum;
@@ -30,8 +30,8 @@ export const MAX_CONSECUTIVE_DAYS = CONFIG.limits.consecutiveWorkDays.maximum;
 
 // Vigências de carga semanal
 export const WEEKLY_HOURS_VIGENCIES = CONFIG.weeklyHoursLimit.vigencias;
-export const DEFAULT_WEEKLY_LIMIT = CONFIG.weeklyHoursLimit.defaultLimit;
+export const DEFAULT_WEEKLY_LIMIT = 44; // Fallback fixo
 
 // Vigências de descanso semanal
 export const WEEKLY_REST_VIGENCIES = CONFIG.weeklyRest.vigencias;
-export const DEFAULT_WEEKLY_REST_MIN = CONFIG.weeklyRest.defaultMinimum;
+export const DEFAULT_WEEKLY_REST_MIN = 1; // Fallback fixo

@@ -26,17 +26,17 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 - **Descrição**: Funcionário deve ter exatamente 6 dias de trabalho e 1 de folga na semana
 - **Severidade**: `erro`
 - **Parâmetro**: N/A
-- **Vigência**: Até 15/12/2026. A partir de 16/12/2026 gera ERRO automaticamente
+- **Vigência**: Válida nas semanas com começo até 15/12/2026. Gera erro na semana que contém 16/12/2026 ou depois.
 - **Base Legal**: Emenda Constitucional nº 141/2026
 
 ### Regra: 12x36
 
-- **ID**: `contract_12x36`
+- **ID**: `contract_12x36_pending` (aviso), `inter_shift_break_12x36` (erro)
 - **Descrição**: Jornada de 12h com descanso de 36h até o próximo turno
-- **Severidade**: Aviso permanente
+- **Severidade**: Aviso permanente pela pendência regulamentação; Erro pelo limite de interjornada
 - **Parâmetro**: N/A
 - **Vigência**: Sempre
-- **Observação**: **REGULAÇÃO PENDENTE** - verificar texto oficial e regulamentação
+- **Observação**: **REGULAÇÃO PENDENTE** - verificar texto oficial da emenda e regulamentação do Ministério do Trabalho e Emprego
 - **Notas**:
   - Não aplica limite diário de 8h nem semanal
   - Valida estrutura pelo padrão alternado
@@ -84,6 +84,15 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 - **Vigência**: Sempre
 - **Base Legal**: CLT art. 66
 
+### Regra: Interjornada 12x36
+
+- **ID**: `inter_shift_break_12x36`
+- **Descrição**: Descanso mínimo de 36 horas entre turnos para contrato 12x36
+- **Severidade**: `erro`
+- **Parâmetro**: 36 horas (2160 minutos)
+- **Vigência**: Sempre
+- **Base Legal**: CLT art. 59-A
+
 ### Regra: Carga Semanal Máxima
 
 - **ID**: `weekly_hours_limit`
@@ -96,7 +105,7 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 - **Base Legal**: 
   - Até 15/12/2026: CF art. 7º, XIII
   - A partir de 16/12/2026: Emenda Constitucional nº 141/2026
-- **Nota**: A semana usa o limite vigente na data de início da semana
+- **Nota**: O limite é o vigente no último dia da semana; se qualquer dia da semana cair em uma vigência mais rígida, vale a mais rígida (semana 14/12/2026 = 42h).
 
 ### Regra: Descanso Semanal
 
@@ -117,6 +126,24 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 - **Vigência**: Sempre
 - **Observação**: Verifica na janela (semana anterior, atual e seguinte)
 
+### Regra: Validação de Entrada/Saída
+
+- **ID**: `invalid_week_start`, `invalid_entry_times`
+- **Descrição**: 
+  - `invalid_week_start`: Data de início da semana deve ser segunda-feira
+  - `invalid_entry_times`: Hora de saída deve ser maior que hora de entrada
+- **Severidade**: `erro`
+- **Parâmetro**: N/A
+- **Vigência**: Sempre
+
+### Regra: validateCustomContractConfig
+
+- **ID**: `contract_custom`
+- **Descrição**: Valida se o número de folgas configurado é mínimo suficiente conforme vigência
+- **Severidade**: `erro`
+- **Parâmetro**: N/A
+- **Vigência**: Sempre
+
 ---
 
 ## Pendências / Em Discussão
@@ -125,7 +152,8 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 
 - Regra não implementada na V1
 - Definir critérios para detecção de turno noturno
-- Ajustar limites conforme CLT (art. 58, art. 59, art. 66, art. 67, art. 71)
+- Ajustar limites conforme CLT (art. 73)
+- Base Legal: CLT art. 73
 
 ### Excel
 
@@ -141,7 +169,7 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 
 - **STATUS**: Pendente de regulamentação oficial
 - A regra é aplicada mas com aviso de que está em discussão
-- Verificar no Banco de Dados da Previdência e Ministério do Trabalho
+- Verificar no texto oficial da emenda e regulamentação do Ministério do Trabalho e Emprego
 
 ---
 
@@ -149,4 +177,4 @@ Esta ferramenta é um auxílio técnico para validação básica de escalas. Sem
 
 **Data**: 2026-12-02
 
-**Próxima Revisão Sugerida**: 2026-12-16 (antes da vigência das novas regras de 42h)
+**Próxima Revisão Sugerida**: 2026-12-15

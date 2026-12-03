@@ -1,5 +1,4 @@
 {
-  "$schema": "https://escalona.com/schemas/rules.config.v1.json",
   "version": "1.0.2",
   "lastUpdated": "2026-12-02",
 
@@ -11,8 +10,8 @@
     },
     "breakDuration": {
       "threshold": {
-        "max4to6": 4,
-        "max6plus": 6
+        "above4h": 4,
+        "above6h": 6
       },
       "minimum": {
         "short": 15,
@@ -31,7 +30,7 @@
   },
 
   "weeklyHoursLimit": {
-    "vigencies": [
+    "vigencias": [
       {
         "from": "1900-01-01",
         "to": "2026-12-15",
@@ -50,12 +49,11 @@
         "limit": 40,
         "legalBasis": "Emenda Constitucional nº 141/2026"
       }
-    ],
-    "defaultLimit": 44
+    ]
   },
 
   "weeklyRest": {
-    "vigencies": [
+    "vigencias": [
       {
         "from": "1900-01-01",
         "to": "2026-12-15",
@@ -68,8 +66,7 @@
         "minimumDays": 2,
         "legalBasis": "Emenda Constitucional nº 141/2026"
       }
-    ],
-    "defaultMinimum": 1
+    ]
   },
 
   "contractModels": {
@@ -82,17 +79,16 @@
     "6x1": {
       "workDays": 6,
       "restDays": 1,
-      "dailyHours": 8,
+      "dailyHours": 7.33,
       "description": "Jornada 6 dias trabalho, 1 folga - VÁLIDO ATÉ 15/12/2026",
       "validUntil": "2026-12-15"
     },
     "12x36": {
-      "workDays": 6,
       "restHours": 36,
       "dailyHours": 12,
       "description": "Jornada 12h com descanso de 36h",
       "pendingRegulation": true,
-      "warningText": "Regra pendente de regulamentação oficial. Verificar no Banco de Dados da Previdência e Ministério do Trabalho."
+      "warningText": "Regra pendente de regulamentação oficial. Verificar texto oficial da emenda e regulamentação do Ministério do Trabalho e Emprego."
     },
     "custom": {
       "workDays": "variable",
@@ -140,6 +136,6 @@
   "metadata": {
     "legalDisclaimer": "O Escalona não substitui orientação de contador, advogado trabalhista ou convenção coletiva.",
     "lastReviewDate": "2026-12-02",
-    "nextReviewDate": "2026-12-16"
+    "nextReviewDate": "2026-12-15"
   }
 }

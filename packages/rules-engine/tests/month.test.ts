@@ -3,9 +3,8 @@
  */
 
 import { describe, it, expect } from 'bun:test';
-import { validateMonth } from '../src/index';
+import { validateMonth, addDays } from '../src/index';
 import type { Employee, ScheduleEntry } from '../src/types';
-import { formatDate } from '../src/index';
 
 // ==================== HELPERS ====================
 
@@ -48,16 +47,20 @@ describe('validateMonth', () => {
     const entries: ScheduleEntry[] = [];
 
     // Criar escala completa para dezembro 2026
-    // Primeiras segundas-feiras de dezembro: 07, 14, 21, 28
+    // Dezembro começa em quinta-feira (2026-12-01 = quinta)
+    // Primeira segunda-feira do mês é 2026-12-07
     const weeks = ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'];
 
     for (const weekStart of weeks) {
-      for (let i = 0; i < 5; i++) {
-        const date = formatDate(new Date(
-          parseInt(weekStart.split('-')[0]),
-          parseInt(weekStart.split('-')[1]) - 1,
-          parseInt(weekStart.split('-')[2]) + i
-        ));
+      // Cada semana tem 5 dias de trabalho: segunda a sexta
+      const weekDates = [
+        weekStart,                              // segunda
+        addDays(weekStart, 1),                  // terça
+        addDays(weekStart, 2),                  // quarta
+        addDays(weekStart, 3),                  // quinta
+        addDays(weekStart, 4)                   // sexta
+      ];
+      for (const date of weekDates) {
         entries.push(createEntry({
           employeeId: emp.id,
           employeeNameSnapshot: emp.name,
@@ -65,7 +68,7 @@ describe('validateMonth', () => {
           kind: 'trabalho'
         }));
       }
-      // Folgas nos fins de semana
+      // Folgas nos fins de semana (sábado, domingo) - criadas automaticamente
     }
 
     const result = validateMonth({
@@ -109,21 +112,23 @@ describe('validateMonth', () => {
     const entries: ScheduleEntry[] = [];
 
     // Apenas duas semanas com entradas, terceira semana vazia
-    // Semana 1: começa em 2026-12-07 (segunda)
-    for (let i = 0; i < 5; i++) {
+    // Semana 1: começa em 2026-12-07 (segunda) - 5 dias de trabalho: 07, 08, 09, 10, 11
+    const week1 = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'];
+    for (const date of week1) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 11, 7 + i)),
+        date,
         kind: 'trabalho'
       }));
     }
-    // Semana 2: começa em 2026-12-14 (segunda)
-    for (let i = 0; i < 5; i++) {
+    // Semana 2: começa em 2026-12-14 (segunda) - 5 dias: 14, 15, 16, 17, 18
+    const week2 = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'];
+    for (const date of week2) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 11, 14 + i)),
+        date,
         kind: 'trabalho'
       }));
     }
@@ -144,11 +149,13 @@ describe('validateMonth', () => {
     const entries: ScheduleEntry[] = [];
 
     // Semana com 6 dias de trabalho (erro de contrato)
-    for (let i = 0; i < 6; i++) {
+    // 6 dias: 2026-12-07 a 2026-12-12
+    const sixDays = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+    for (const date of sixDays) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 11, 7 + i)),
+        date,
         kind: 'trabalho'
       }));
     }
@@ -170,11 +177,13 @@ describe('validateMonth', () => {
 
     // Novembro de 2026 - primeira semana pode cruzar de outubro
     // Primeira segunda-feira de novembro é 2026-11-02
-    for (let i = 0; i < 5; i++) {
+    // 5 dias: 02, 03, 04, 05, 06 de novembro
+    const novWeek = ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'];
+    for (const date of novWeek) {
       entries.push(createEntry({
         employeeId: emp.id,
         employeeNameSnapshot: emp.name,
-        date: formatDate(new Date(2026, 10, 2 + i)), // novembro 2 a 6
+        date,
         kind: 'trabalho'
       }));
     }
