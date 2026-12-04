@@ -237,24 +237,39 @@ export function validateWeek(input: WeekInput): ValidationResult {
 
     // Interjornada - verificar entre fim de um dia e início do próximo
     const sortedDays = empDays.sort((a, b) => a.date.localeCompare(b.date));
-    for (let i = 0; i < sortedDays.length - 1; i++) {
-      const currentDay = sortedDays[i];
-      const nextDay = sortedDays[i + 1];
 
-      if (currentDay.isWorkDay && nextDay.isWorkDay &&
-          currentDay.endTime && nextDay.startTime) {
-        // 12x36 tem regra de interjornada diferente (36h)
-        if (employee.contractType === '12x36') {
-          validateInterShiftBreak12x36(
-            employee,
-            currentDay.date,
-            currentDay.endTime,
-            currentDay.breakMinutes,
-            nextDay.date,
-            nextDay.startTime,
-            errors
-          );
-        } else {
+    // Para 12x36, verificar entre TODOS os pares de dias de trabalho
+    // (não apenas dias consecutivos, já que há folgas entre turnos de 12h)
+    if (employee.contractType === '12x36') {
+      for (let i = 0; i < sortedDays.length - 1; i++) {
+        const currentDay = sortedDays[i];
+        if (!currentDay.isWorkDay || !currentDay.endTime) continue;
+
+        // Encontrar o próximo dia de trabalho
+        for (let j = i + 1; j < sortedDays.length; j++) {
+          const nextDay = sortedDays[j];
+          if (nextDay.isWorkDay && nextDay.startTime) {
+            validateInterShiftBreak12x36(
+              employee,
+              currentDay.date,
+              currentDay.endTime,
+              currentDay.breakMinutes,
+              nextDay.date,
+              nextDay.startTime,
+              errors
+            );
+            break; // Só comparar com o próximo dia de trabalho
+          }
+        }
+      }
+    } else {
+      // Para outros contratos, verificar apenas entre dias consecutivos
+      for (let i = 0; i < sortedDays.length - 1; i++) {
+        const currentDay = sortedDays[i];
+        const nextDay = sortedDays[i + 1];
+
+        if (currentDay.isWorkDay && nextDay.isWorkDay &&
+            currentDay.endTime && nextDay.startTime) {
           validateInterShiftBreak(
             employee,
             currentDay.date,

@@ -10,9 +10,9 @@
  */
 
 import { describe, it, expect } from 'bun:test';
-import { validateWeek } from '../src/index';
+import { validateWeek, validateMonth, timeToMinutes, addDays } from '../src/index';
 import type { WeekInput, ScheduleEntry, Employee } from '../src/types';
-import { addDays } from '../src/index';
+import { buildWeek } from './helpers';
 
 function createEmployee(overrides: Partial<{
   id: string; name: string; contractType: '5x2' | '6x1' | '12x36' | 'custom';
@@ -149,55 +149,23 @@ describe('Regra 12x36 - Interjornada 36h', () => {
     expect(result.errors.find(e => e.code === 'inter_shift_break_12x36')).toBeUndefined();
   });
 
-  it('segunda e depois terça às 07:00 com horário diferente: teste de lógica', () => {
-    // Para testar a interjornada 12x36 de 36h, precisamos considerar
-    // o tempo entre o fim de um turno e o início do próximo em DIAS CONSECUTIVOS
-
-    // Segunda: 07:00-19:00
-    // Terça: 19:00-07:00 (próximo dia) = 12h de intervalo
-    // Isso é MENOS que 36h, mas a interjornada padrão de 11h não se aplica a 12x36
-
-    // A regra 12x36 de 36h deve ser verificada entre turnos de 12h
-    // que estão separados por 36h ou mais
-
-    // Para um teste válido, usamos:
-    // - Segunda 07/12 07:00-19:00
-    // - Terça 08/12 19:00-07:00 (mas isso seria no dia seguinte)
+  it('segunda e terça às 07:00 (12h de descanso): erro inter_shift_break_12x36', () => {
+    // 2026-12-07 é segunda-feira
+    // Segunda: 07:00-19:00 → Terça: 07:00-19:00
+    // De 19:00 segunda para 07:00 terça = 12h (menores que 36h)
+    // Usando buildWeek
 
     const emp = createEmployee({ contractType: '12x36' });
-    const entries: ScheduleEntry[] = [];
 
-    // Segunda
-    entries.push(createEntry({
-      employeeId: emp.id,
-      employeeNameSnapshot: emp.name,
-      date: '2026-12-07',
-      kind: 'trabalho',
-      start: '07:00',
-      end: '19:00',
-      breakMinutes: 60
-    }));
-
-    // Terça
-    entries.push(createEntry({
-      employeeId: emp.id,
-      employeeNameSnapshot: emp.name,
-      date: '2026-12-08',
-      kind: 'trabalho',
-      start: '07:00',
-      end: '19:00',
-      breakMinutes: 60
-    }));
-
-    // Resto como folga
-    for (const d of ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']) {
-      entries.push(createEntry({
-        employeeId: emp.id,
-        employeeNameSnapshot: emp.name,
-        date: d,
-        kind: 'folga'
-      }));
-    }
+    const entries = buildWeek('2026-12-07', [
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // segunda
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // terça
+      { trabalha: false }, // quarta
+      { trabalha: false }, // quinta
+      { trabalha: false }, // sexta
+      { trabalha: false }, // sábado
+      { trabalha: false }  // domingo
+    ], [emp.id], [emp.name]);
 
     const input: WeekInput = {
       weekStart: '2026-12-07',
@@ -207,8 +175,113 @@ describe('Regra 12x36 - Interjornada 36h', () => {
 
     const result = validateWeek(input);
 
-    // Para 12x36, interjornada de 11h padrão NÃO se aplica
-    expect(result.warnings.find(w => w.code === 'contract_12x36_pending')).toBeDefined();
+    // interjornada = 12h < 36h → deve ter erro
+    expect(result.errors.find(e => e.code === 'inter_shift_break_12x36')).toBeDefined();
+  });
+
+  it('segunda e quarta às 06:00 (2100 min de descanso): erro', () => {
+    // 2026-12-07 é segunda-feira
+    // Segunda: 07:00-19:00 → Quarta: 06:00-19:00
+    // Fim segunda 19:00 = 1140 min do dia
+    // Início quarta 06:00 = 360 min do dia
+    // diasDiff = 2
+    // minutesUntilMidnight = 1440 - 1140 = 300
+    // minutesFromMidnight = 360
+    // restMinutes = (2-1) * 1440 + 300 + 360 = 1440 + 660 = 2100 min = 35h
+
+    const emp = createEmployee({ contractType: '12x36' });
+
+    const entries = buildWeek('2026-12-07', [
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // segunda
+      { trabalha: false }, // terça (folga)
+      { trabalha: true, entrada: '06:00', saida: '19:00', intervalo: 60 }, // quarta
+      { trabalha: false }, // quinta
+      { trabalha: false }, // sexta
+      { trabalha: false }, // sábado
+      { trabalha: false }  // domingo
+    ], [emp.id], [emp.name]);
+
+    const input: WeekInput = {
+      weekStart: '2026-12-07',
+      employees: [emp],
+      entries
+    };
+
+    const result = validateWeek(input);
+
+    // interjornada = 35h < 36h → deve ter erro
+    const error = result.errors.find(e => e.code === 'inter_shift_break_12x36');
+    expect(error).toBeDefined();
+    expect(error?.message).toContain('35.0h');
+  });
+
+  it('segunda e quarta às 06:59 (2159 min): erro', () => {
+    // 2026-12-07 é segunda-feira
+    // Segunda: 07:00-19:00 → Quarta: 06:59-19:00
+    // Fim segunda 19:00 = 1140 min do dia
+    // Início quarta 06:59 = 419 min do dia
+    // diasDiff = 2
+    // minutesUntilMidnight = 1440 - 1140 = 300
+    // minutesFromMidnight = 419
+    // restMinutes = (2-1) * 1440 + 300 + 419 = 2159 min = 35h 59min
+
+    const emp = createEmployee({ contractType: '12x36' });
+
+    const entries = buildWeek('2026-12-07', [
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // segunda
+      { trabalha: false }, // terça (folga)
+      { trabalha: true, entrada: '06:59', saida: '19:00', intervalo: 60 }, // quarta
+      { trabalha: false }, // quinta
+      { trabalha: false }, // sexta
+      { trabalha: false }, // sábado
+      { trabalha: false }  // domingo
+    ], [emp.id], [emp.name]);
+
+    const input: WeekInput = {
+      weekStart: '2026-12-07',
+      employees: [emp],
+      entries
+    };
+
+    const result = validateWeek(input);
+
+    // interjornada = 35h 59min < 36h → deve ter erro
+    const error = result.errors.find(e => e.code === 'inter_shift_break_12x36');
+    expect(error).toBeDefined();
+  });
+
+  it('segunda e quarta às 07:00 (2160 min): sem erro', () => {
+    // 2026-12-07 é segunda-feira
+    // Segunda: 07:00-19:00 → Quarta: 07:00-19:00
+    // Fim segunda 19:00 = 1140 min do dia
+    // Início quarta 07:00 = 420 min do dia
+    // diasDiff = 2
+    // minutesUntilMidnight = 1440 - 1140 = 300
+    // minutesFromMidnight = 420
+    // restMinutes = (2-1) * 1440 + 300 + 420 = 2160 min = 36h exato
+
+    const emp = createEmployee({ contractType: '12x36' });
+
+    const entries = buildWeek('2026-12-07', [
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // segunda
+      { trabalha: false }, // terça (folga)
+      { trabalha: true, entrada: '07:00', saida: '19:00', intervalo: 60 }, // quarta
+      { trabalha: false }, // quinta
+      { trabalha: false }, // sexta
+      { trabalha: false }, // sábado
+      { trabalha: false }  // domingo
+    ], [emp.id], [emp.name]);
+
+    const input: WeekInput = {
+      weekStart: '2026-12-07',
+      employees: [emp],
+      entries
+    };
+
+    const result = validateWeek(input);
+
+    // interjornada = 36h >= 36h → SEM erro
+    expect(result.errors.find(e => e.code === 'inter_shift_break_12x36')).toBeUndefined();
   });
 
   it('12x36 NÃO aplica limite diário de 8h', () => {
@@ -263,5 +336,56 @@ describe('Regra 12x36 - Interjornada 36h', () => {
     const result = validateWeek(input);
     expect(result.errors.find(e => e.code === 'weekly_hours_limit')).toBeUndefined();
     expect(result.warnings.find(w => w.code === 'contract_12x36_pending')).toBeDefined();
+  });
+});
+
+// ==================== TESTE: FEVEREIRO 2027 ====================
+
+describe('getWeeksForMonth - Fevereiro 2027', () => {
+  it('Fevereiro de 2027: começa em 2027-02-01 e termina em 2027-02-28', () => {
+    // 2027-02-01 é segunda-feira
+    // 2027-02-07 é domingo
+    const emp = createEmployee({ contractType: '5x2' });
+    const entries: ScheduleEntry[] = [];
+
+    // Build entries for the entire month
+    // Week 1: 2027-02-01 a 2027-02-07 (full week)
+    // Week 2: 2027-02-08 a 2027-02-14
+    // Week 3: 2027-02-15 a 2027-02-21
+    // Week 4: 2027-02-22 a 2027-02-28
+
+    const weeks = ['2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
+
+    for (const weekStart of weeks) {
+      const weekDates = [
+        weekStart,                              // segunda
+        addDays(weekStart, 1),                  // terça
+        addDays(weekStart, 2),                  // quarta
+        addDays(weekStart, 3),                  // quinta
+        addDays(weekStart, 4)                   // sexta
+      ];
+      for (const date of weekDates) {
+        entries.push({
+          id: `entry-${date}-${emp.id}`,
+          employeeId: emp.id,
+          employeeNameSnapshot: emp.name,
+          date,
+          kind: 'trabalho',
+          start: '08:00',
+          end: '17:00',
+          breakMinutes: 60
+        });
+      }
+      // Folgas nos fins de semana
+    }
+
+    const result = validateMonth({
+      year: 2027,
+      month: 2,
+      employees: [emp],
+      entries
+    });
+
+    expect(result.isValid).toBe(true);
   });
 });
