@@ -197,4 +197,49 @@ describe('validateMonth', () => {
 
     expect(typeof result.isValid).toBe('boolean');
   });
+
+  it('fevereiro 2027 começa na segunda 2027-02-01 e termina no domingo 2027-02-28', () => {
+    // 2027-02-01 é segunda-feira
+    // 2027-02-07 é domingo
+    // Último domingo é 2027-02-28
+
+    const emp = createEmployee({ contractType: '5x2' });
+    const entries: ScheduleEntry[] = [];
+
+    // Build entries for the entire month
+    // Week 1: 2027-02-01 a 2027-02-07 (full week)
+    // Week 2: 2027-02-08 a 2027-02-14
+    // Week 3: 2027-02-15 a 2027-02-21
+    // Week 4: 2027-02-22 a 2027-02-28
+
+    const weeks = ['2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
+
+    for (const weekStart of weeks) {
+      const weekDates = [
+        weekStart,                              // segunda
+        addDays(weekStart, 1),                  // terça
+        addDays(weekStart, 2),                  // quarta
+        addDays(weekStart, 3),                  // quinta
+        addDays(weekStart, 4)                   // sexta
+      ];
+      for (const date of weekDates) {
+        entries.push(createEntry({
+          employeeId: emp.id,
+          employeeNameSnapshot: emp.name,
+          date,
+          kind: 'trabalho'
+        }));
+      }
+      // Folgas nos fins de semana
+    }
+
+    const result = validateMonth({
+      year: 2027,
+      month: 2,
+      employees: [emp],
+      entries
+    });
+
+    expect(result.isValid).toBe(true);
+  });
 });

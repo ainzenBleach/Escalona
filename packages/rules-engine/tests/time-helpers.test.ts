@@ -217,65 +217,6 @@ describe('getWeeksForMonth (via validateMonth)', () => {
 
     expect(typeof result.isValid).toBe('boolean');
   });
-
-  it('fevereiro 2027 começa na segunda 2027-02-01 e termina no domingo 2027-02-28', () => {
-    // 2027-02-01 é segunda-feira
-    // 2027-02-07 é domingo
-    // Último domingo é 2027-02-28
-
-    const emp = createEmployee({ contractType: '5x2' });
-    const entries: ScheduleEntry[] = [];
-
-    // Todas as semanas de fevereiro 2027 que cobrem o mês
-    // Semana 1: 2027-02-01 a 2027-02-07
-    // Semana 2: 2027-02-08 a 2027-02-14
-    // Semana 3: 2027-02-15 a 2027-02-21
-    // Semana 4: 2027-02-22 a 2027-02-28
-    const weeks: string[][] = [
-      ['2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05'], // segunda a sexta - semana 1
-      ['2027-02-06', '2027-02-08', '2027-02-09', '2027-02-10', '2027-02-11'], // domingo, segunda a sexta - semana 2
-      ['2027-02-12', '2027-02-13', '2027-02-14', '2027-02-15', '2027-02-16'], // domingo, segunda a sexta - semana 3
-      ['2027-02-17', '2027-02-18', '2027-02-19', '2027-02-20', '2027-02-21'], // domingo, segunda a sexta - semana 4
-      ['2027-02-22', '2027-02-23', '2027-02-24', '2027-02-25', '2027-02-26'], // domingo, segunda a sexta - semana 5
-      ['2027-02-27', '2027-02-28'], // domingo segunda e segunda-feira do mês seguinte (não trabalham)
-    ];
-
-    for (const date of weeks.flat()) {
-      const day = getDayOfWeek(date);
-      if (day >= 1 && day <= 5) {
-        entries.push({
-          id: `entry-${date}-${emp.id}`,
-          employeeId: emp.id,
-          employeeNameSnapshot: emp.name,
-          date,
-          kind: 'trabalho',
-          start: '08:00',
-          end: '17:00',
-          breakMinutes: 60
-        } as ScheduleEntry);
-      } else {
-        entries.push({
-          id: `folga-${date}-${emp.id}`,
-          employeeId: emp.id,
-          employeeNameSnapshot: emp.name,
-          date,
-          kind: 'folga',
-          start: undefined,
-          end: undefined,
-          breakMinutes: 0
-        } as ScheduleEntry);
-      }
-    }
-
-    const result = validateMonth({
-      year: 2027,
-      month: 2,
-      employees: [emp],
-      entries
-    });
-
-    expect(result.isValid).toBe(true);
-  });
 });
 
 // ==================== HELPERS ====================
