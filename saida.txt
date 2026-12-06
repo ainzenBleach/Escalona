@@ -1,0 +1,147 @@
+bun test v1.4.5 (a7733435c)
+
+packages\rules-engine\tests\12x36-inter-shift.test.ts:
+(pass) Regra 12x36 - Interjornada 36h > segunda e depois quarta às 07:00 (36h exato): sem erro [6.39ms]
+(pass) Regra 12x36 - Interjornada 36h > segunda e terça às 07:00 (12h de descanso): erro inter_shift_break_12x36 [0.91ms]
+(pass) Regra 12x36 - Interjornada 36h > segunda e quarta às 06:00 (2100 min de descanso): erro [0.17ms]
+(pass) Regra 12x36 - Interjornada 36h > segunda e quarta às 06:59 (2159 min): erro [0.26ms]
+(pass) Regra 12x36 - Interjornada 36h > segunda e quarta às 07:00 (2160 min): sem erro [0.25ms]
+(pass) Regra 12x36 - Interjornada 36h > 12x36 NÃO aplica limite diário de 8h [0.08ms]
+(pass) Regra 12x36 - Interjornada 36h > 12x36 NÃO aplica limite semanal [0.17ms]
+(pass) 12x36 - padrão alternado > padrão alternado atravessando a virada de semana: sem erro inter_shift_break_12x36 [0.29ms]
+(pass) 12x36 - padrão alternado > padrão alternado com terça 06:00 (35h) gera inter_shift_break_12x36 [0.08ms]
+
+packages\rules-engine\tests\consecutive-weekly.test.ts:
+(pass) Dias consecutivos > 7 dias consecutivos (quinta a quarta) gera consecutive_work_days [0.44ms]
+(pass) Dias consecutivos > 6 dias consecutivos (sexta a quarta) NÃO gera consecutive_work_days [0.12ms]
+
+packages\rules-engine\tests\contract-rules.test.ts:
+(pass) Regra 5x2 > aceita funcionário com 5 dias de trabalho [0.25ms]
+(pass) Regra 5x2 > rejeita funcionário com 6 dias de trabalho [0.15ms]
+(pass) Regra 6x1 > aceita funcionário com 6 dias de trabalho antes de 16/12/2026 [0.17ms]
+(pass) Regra 6x1 > REJEITA 6x1 a partir de 16/12/2026 (gera ERRO) [0.13ms]
+(pass) Regra 12x36 > gera aviso pendente de regulamentação [0.17ms]
+(pass) Regra 12x36 > 12x36 NÃO aplica limite diário de 8h [0.06ms]
+(pass) Regra 12x36 > 12x36 NÃO aplica limite semanal [0.08ms]
+(pass) Regra Personalizado > aceita horas e dias conforme configurado [0.09ms]
+(pass) Regra Personalizado > rejeita número de dias diferente do configurado [0.08ms]
+(pass) Contagem de dias de trabalho > conta corretamente dias de trabalho [0.07ms]
+(pass) validateCustomContractConfig > folga insuficiente antes de 16/12/2026 (mínimo 1 dia) [0.06ms]
+(pass) validateCustomContractConfig > folga insuficiente após 16/12/2026 (mínimo 2 dias) [0.02ms]
+(pass) validateCustomContractConfig > configuração válida antes de 16/12/2026 (1 folga) [0.02ms]
+(pass) validateCustomContractConfig > configuração válida após 16/12/2026 (2 folgas) [0.01ms]
+
+packages\rules-engine\tests\legal-rules.test.ts:
+(pass) Jornada diária > avisa sobre jornada entre 8h e 10h [0.14ms]
+(pass) Jornada diária > erro sobre jornada acima de 10h [0.09ms]
+(pass) Validação de horários > rejeita saída menor ou igual à entrada [0.07ms]
+(pass) Validação de horários > aceita horário válido [0.01ms]
+(pass) Intervalo intrajornada > erro se menos de 15 min para jornada 4h-6h [0.09ms]
+(pass) Intervalo intrajornada > erro se menos de 60 min para jornada >6h [0.08ms]
+(pass) Intervalo intrajornada > intervalo de 60min é válido para jornada de 8h [0.05ms]
+(pass) Interjornada > erro se menos de 11h entre turnos [0.06ms]
+(pass) Interjornada > interjornada de 11h é válida [0.04ms]
+(pass) Dias consecutivos > erro se mais de 6 dias consecutivos [0.08ms]
+(pass) Dias consecutivos > semana com 6 dias consecutivos é válido [0.06ms]
+(pass) Interjornada cruzando virada de semana > valida interjornada entre fim de domingo e início de segunda [0.04ms]
+(pass) Funções auxiliares de tempo > converte hora para minutos corretamente [0.02ms]
+
+packages\rules-engine\tests\month.test.ts:
+(pass) validateMonth > mês completo deve ser válido [0.40ms]
+(pass) validateMonth > mês com um dia sem status [0.21ms]
+(pass) validateMonth > mês com semana não salva [0.15ms]
+(pass) validateMonth > mês com erro em alguma semana [0.18ms]
+(pass) validateMonth > mês cuja primeira semana cruza a virada [0.14ms]
+(pass) validateMonth > fevereiro 2027 começa na segunda 2027-02-01 e termina no domingo 2027-02-28 [0.18ms]
+
+packages\rules-engine\tests\parse-date.test.ts:
+(pass) parseDate > parseDate("2026-12-07") deve retornar Date para segunda-feira [0.02ms]
+(pass) parseDate > parseDate("2026-12-31") deve retornar Date para quinta-feira [0.01ms]
+(pass) parseDate > parseDate("2027-01-01") deve retornar Date para sexta-feira [0.01ms]
+(pass) parseDate + addDays (virada de ano) > 31/12/2026 + 1 dia = 01/01/2027 [0.01ms]
+(pass) parseDate + addDays (virada de ano) > 30/11/2026 + 1 dia = 01/12/2026
+(pass) parseDate + addDays (virada de ano) > 28/02/2027 + 1 dia = 01/03/2027
+
+packages\rules-engine\tests\time-helpers.test.ts:
+(pass) isMonday > é verdadeiro para segunda-feira 2026-12-07 [0.01ms]
+(pass) isMonday > é falso para domingo 2026-12-06
+(pass) isMonday > é verdadeiro para segunda-feira 2027-01-04
+(pass) isMonday > é falso para quarta-feira 2026-12-09
+(pass) parseDate > parseDate("2026-12-07") retorna Date válido para segunda-feira [0.01ms]
+(pass) addDays > 2026-12-31 + 1 dia = 2027-01-01 (virada de ano)
+(pass) addDays > 2026-12-31 + 1 dia mantém day correto (quinta para sexta)
+(pass) addDays > 2026-12-07 + 1 dia = 2026-12-08 (terça-feira)
+(pass) addDays > 2026-12-07 + 7 dias = 2026-12-14 (próxima segunda) [0.01ms]
+(pass) addDays > 2026-12-07 + 365 dias = 2027-12-07 [0.01ms]
+(pass) addDays > 2026-12-07 + 364 dias = 2027-12-06
+(pass) getDayOfWeek > segunda-feira 2026-12-07 = 1 [0.02ms]
+(pass) getDayOfWeek > terça-feira 2026-12-08 = 2
+(pass) getDayOfWeek > quarta-feira 2026-12-10 = 4
+(pass) getDayOfWeek > domingo 2026-12-13 = 7
+(pass) getWeeksForMonth (via validateMonth) > dezembro 2026 começa na segunda 2026-11-30 e termina no domingo 2027-01-03 [0.25ms]
+(pass) getWeeksForMonth (via validateMonth) > janeiro 2027 começa na segunda 2027-01-04 e termina no domingo 2027-01-31 [0.18ms]
+
+packages\rules-engine\tests\transition.test.ts:
+(pass) Transição de vigências de limites > semana 07/12 a 13/12/2026: limite 44h [0.15ms]
+(pass) Transição de vigências de limites > semana 14/12/2026: limite 42h (cruza 16/12) [0.05ms]
+(pass) Transição de vigências de limites > semana 13/12/2027: limite 40h [0.03ms]
+(pass) Testes de carga semanal isolados > 43h na semana 07/12/2026: SEM erro de carga semanal (limite 44h) [0.13ms]
+(pass) Testes de carga semanal isolados > 43h na semana 14/12/2026: COM erro de carga semanal (limite 42h) [0.09ms]
+(pass) Testes de descanso semanal isolados > semana 14/12/2026 com 1 folga: COM erro de descanso (mínimo 2) [0.08ms]
+(pass) Testes de descanso semanal isolados > semana 07/12/2026 com 1 folga: SEM erro de descanso (mínimo 1) [0.06ms]
+(pass) 6x1 antes e depois de 16/12 > 6x1 na semana 07/12/2026: sem erro de aderência [0.06ms]
+(pass) 6x1 antes e depois de 16/12 > 6x1 na semana 14/12/2026: erro de aderência [0.06ms]
+
+packages\server\tests\db.test.ts:
+(pass) Database Layer > Migrations > aplica migrações na ordem [2.25ms]
+(pass) Database Layer > Migrations > é idempotente (segunda execução não muda nada) [0.79ms]
+(pass) Database Layer > Migrations > schema_migrations lista as versões [0.61ms]
+(pass) Database Layer > Migrations > PRAGMA foreign_keys está habilitado [0.55ms]
+(pass) Database Layer > Constraints - contract_type > aceita os 4 modelos válidos [0.76ms]
+(pass) Database Layer > Constraints - contract_type > rejeita contract_type inválido [0.62ms]
+(pass) Database Layer > Constraints - contract_type > rejeita nome vazio [0.55ms]
+(pass) Database Layer > Constraints - contract_type > rejeita color fora do formato #RRGGBB [0.58ms]
+(pass) Database Layer > Constraints - contract_type > personalizado exige daily_hours > 0 e <= 24 e days_off_per_week entre 0 e 6 [0.54ms]
+(pass) Database Layer > Constraints - contract_type > 5x2 exige daily_hours e days_off_per_week nulos [0.54ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita kind inválido [0.59ms]
+(pass) Database Layer > Constraints - schedule_entries > trabalho exige start e end não nulos com end > start [0.57ms]
+(pass) Database Layer > Constraints - schedule_entries > folga exige start e end nulos [0.54ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita saída <= entrada [0.57ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita data inválida 2026-02-30 [0.64ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita hora inválida 25:99 [0.55ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita break_minutes fora do intervalo 0-480 [0.54ms]
+(pass) Database Layer > Constraints - schedule_entries > rejeita employee_id inexistente (foreign key) [0.56ms]
+(pass) Database Layer > Constraints - schedule_entries > entrada duplicada (mesmo funcionário e dia) é rejeitada [0.61ms]
+(pass) Database Layer > Constraints - schedule_entries > aceita entrada de trabalho válida [0.60ms]
+(pass) Database Layer > Constraints - schedule_entries > aceita entrada de folga válida [0.56ms]
+(pass) Database Layer > Constraints - weeks > rejeita week_start que não é segunda-feira [0.51ms]
+(pass) Database Layer > Constraints - weeks > aceita week_start segunda-feira [0.49ms]
+(pass) Database Layer > Constraints - months > rejeita mês fechado sem closed_at [0.50ms]
+(pass) Database Layer > Constraints - months > rejeita mês fechado sem employees_snapshot [0.50ms]
+(pass) Database Layer > Constraints - months > aceita mês aberto com closed_at nulo [0.61ms]
+(pass) Database Layer > Constraints - months > aceita mês fechado com closed_at e snapshot [0.64ms]
+(pass) Database Layer > Employees (CRUD com soft delete) > criar funcionário [0.63ms]
+(pass) Database Layer > Employees (CRUD com soft delete) > listar apenas os ativos [0.61ms]
+(pass) Database Layer > Employees (CRUD com soft delete) > editar funcionário [0.63ms]
+(pass) Database Layer > Employees (CRUD com soft delete) > soft delete [0.66ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > apaga entradas das datas da semana para funcionários ativos [1.21ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > insere novas entradas para funcionários ativos [0.79ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > marca a semana como salva [0.69ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > rejeita entrada com data fora da semana [0.59ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > entradas de funcionários com soft delete permanecem intactas [0.73ms]
+(pass) Database Layer > Schedule entries - replaceWeekEntries > falha no meio da substituição desfaz tudo (transação) [0.82ms]
+(pass) Database Layer > Schedule entries - leitura por intervalo > devolve só entradas do intervalo [0.92ms]
+(pass) Database Layer > Schedule entries - leitura por intervalo > não devolve entradas de funcionários deletados por padrão [0.64ms]
+(pass) Database Layer > Schedule entries - leitura por intervalo > devolve entradas de funcionários deletados quando includeDeleted=true [0.62ms]
+(pass) Database Layer > IDA e VOLTA com validateWeek (todos os 4 modelos) > 5x2: banco -> tipos do motor -> validateWeek [0.96ms]
+(pass) Database Layer > IDA e VOLTA com validateWeek (todos os 4 modelos) > 6x1: banco -> tipos do motor -> validateWeek [0.98ms]
+(pass) Database Layer > IDA e VOLTA com validateWeek (todos os 4 modelos) > 12x36: banco -> tipos do motor -> validateWeek [0.94ms]
+(pass) Database Layer > IDA e VOLTA com validateWeek (todos os 4 modelos) > personalizado: banco -> tipos do motor -> validateWeek [0.94ms]
+(pass) Database Layer > Meses > gravar e ler status e snapshot (registro completo) [0.67ms]
+(pass) Database Layer > Meses > fechar mês define closed_at e exige snapshot [0.57ms]
+(pass) Database Layer > semana salva > marcar semana como salva [0.51ms]
+
+ 123 pass
+ 0 fail
+ 183 expect() calls
+Ran 123 tests across 9 files. [85.00ms]

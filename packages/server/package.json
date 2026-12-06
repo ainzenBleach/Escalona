@@ -5,7 +5,8 @@
   "types": "src/index.ts",
   "scripts": {
     "dev": "bun run src/index.ts",
-    "build": "bun build src/index.ts --outdir dist --minify"
+    "build": "bun build src/index.ts --outdir dist --minify",
+    "test": "bun test"
   },
   "dependencies": {
     "hono": "^4.0.0",

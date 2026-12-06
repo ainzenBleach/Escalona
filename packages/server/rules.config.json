@@ -1,0 +1,58 @@
+{
+  "version": "1.0.1",
+  "weeklyHoursLimit": {
+    "vigencia1": {
+      "from": "1900-01-01",
+      "to": "2026-12-15",
+      "limit": 44,
+      "legalBasis": "CF art. 7º, XIII"
+    },
+    "vigencia2": {
+      "from": "2026-12-16",
+      "to": "2027-12-15",
+      "limit": 42,
+      "legalBasis": "Emenda Constitucional nº 141/2026"
+    },
+    "vigencia3": {
+      "from": "2027-12-16",
+      "to": "9999-12-31",
+      "limit": 40,
+      "legalBasis": "Emenda Constitucional nº 141/2026"
+    }
+  },
+  "weeklyRest": {
+    "vigencia1": {
+      "from": "1900-01-01",
+      "to": "2026-12-15",
+      "minimumDays": 1
+    },
+    "vigencia2": {
+      "from": "2026-12-16",
+      "to": "9999-12-31",
+      "minimumDays": 2
+    }
+  },
+  "weeklyHoursLimit": {
+    "5x2": 44,
+    "6x1": 44,
+    "12x36": 40,
+    "custom": "variable"
+  },
+  "consecutiveWorkDays": {
+    "maximum": 6
+  },
+  "dailyHours": {
+    "warning": 8,
+    "error": 10
+  },
+  "breakDuration": {
+    "short": 15,
+    "long": 60
+  },
+  "interShiftBreak": {
+    "minimum": 11
+  },
+  "consecutiveWorkDays": {
+    "maximum": 6
+  }
+}
