@@ -35,3 +35,6 @@ dados/
 *.db
 dist/
 .env
+*.exe
+saida*.txt
+dist/

@@ -4,18 +4,17 @@
  * API REST com Hono + SQLite
  */
 
-import { Hono } from 'hono';
+import { createApp, openDB, applyMigrations, MAX_EMPLOYEES } from './app';
 
-const app = new Hono();
+const db = openDB();
+applyMigrations(db);
 
-// Rota de saúde
-app.get('/health', (c) => c.json({ status: 'ok' }));
+const app = createApp(db);
 
-// Rota raiz
-app.get('/', (c) => c.json({
-  name: 'Escalona',
-  version: '0.1.0',
-  api: 'http://localhost:3737/api/v1'
-}));
+// Get port from PORT env var or default to 3737
+const port = parseInt(process.env.PORT || '3737', 10);
 
-export default app;
+const server = Bun.serve({ port, fetch: app.fetch });
+
+console.log(`Servidor Escalona rodando em http://localhost:${server.port}`);
+console.log(`Limite de funcionários: ${MAX_EMPLOYEES}`);

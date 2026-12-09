@@ -108,3 +108,7 @@
 | 2026-12-02 | Soft delete em funcionários | Produto |
 | 2026-12-02 | Regras em JSON versionado | Arquitetura |
 | 2026-12-02 | UI em português | UX |
+### Validação de Contrato Personalizado
+- A folga do contrato personalizado é validada na data de hoje no cadastro, usando `validateCustomContractConfig` do rules-engine.
+- A validação semanal do motor continua valendo (contract_custom e weekly_rest).
+- **Mudança de contrato**: Trocar o contrato de alguém com semanas salvas pode torná-las inválidas. Isso só aparece na próxima revalidação ou no fechamento do mês.

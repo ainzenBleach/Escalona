@@ -126,9 +126,10 @@ export function getEmployee(db: Database, id: string): Employee | undefined {
 export function getEmployees(db: Database): Employee[] {
   const rows = db.query(`
     SELECT id, name, contract_type as contractType, daily_hours as dailyHours,
-           days_off_per_week as daysOffPerWeek, color
+           days_off_per_week as daysOffPerWeek, color, created_at
     FROM employees
     WHERE deleted_at IS NULL
+    ORDER BY created_at, id
   `).all();
 
   return rows.map(row => ({

@@ -13,12 +13,7 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
-    "paths": {
-      "@escalona/rules-engine": ["packages/rules-engine/src"],
-      "@escalona/server": ["packages/server/src"],
-      "@escalona/web": ["packages/web/src"]
-    }
+    "noEmit": true
   },
   "include": [
     "packages/*/src/**/*.ts",

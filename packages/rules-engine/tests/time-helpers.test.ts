@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'bun:test';
-import { isMonday, addDays, parseDate, getDayOfWeek } from '../src/index';
+import { isMonday, addDays, parseDate, getDayOfWeek, mondayOf } from '../src/index';
 import { validateMonth } from '../src/index';
 import type { Employee, ScheduleEntry } from '../src/types';
 
@@ -99,6 +99,22 @@ describe('getDayOfWeek', () => {
 
   it('domingo 2026-12-13 = 7', () => {
     expect(getDayOfWeek('2026-12-13')).toBe(7);
+  });
+});
+
+// ==================== TESTES: mondayOf ====================
+
+describe('mondayOf', () => {
+  it('2026-12-10 (quarta) devolve 2026-12-07 (segunda)', () => {
+    expect(mondayOf('2026-12-10')).toBe('2026-12-07');
+  });
+
+  it('2026-12-13 (domingo) devolve 2026-12-07 (segunda)', () => {
+    expect(mondayOf('2026-12-13')).toBe('2026-12-07');
+  });
+
+  it('2026-12-14 (segunda) devolve 2026-12-14 (ela mesma)', () => {
+    expect(mondayOf('2026-12-14')).toBe('2026-12-14');
   });
 });
 

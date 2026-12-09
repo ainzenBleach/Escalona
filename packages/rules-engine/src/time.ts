@@ -6,6 +6,18 @@
 import type { DateString, TimeString } from './types';
 
 /**
+ * Retorna a segunda-feira da semana contendo a data informada
+ * Se a data já for segunda-feira, retorna ela mesma
+ */
+export function mondayOf(date: DateString): DateString {
+  const dayOfWeek = getDayOfWeek(date);
+  const dateObj = parseDate(date);
+  const daysToSubtract = dayOfWeek - 1;
+  dateObj.setDate(dateObj.getDate() - daysToSubtract);
+  return formatDate(dateObj);
+}
+
+/**
  * Converte string de hora (HH:mm) para minutos desde meia-noite
  */
 export function timeToMinutes(time: TimeString | undefined): number {

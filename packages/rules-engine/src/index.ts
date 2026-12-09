@@ -43,7 +43,8 @@ export {
   isDateBefore,
   isDateOnOrAfter,
   minDate,
-  maxDate
+  maxDate,
+  mondayOf
 } from './time';
 
 // Exportar regras de contrato
